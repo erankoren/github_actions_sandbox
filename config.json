@@ -1,5 +1,5 @@
 {
   "pipeline_name": "daily_etl",
-  "retries": 3,
+  "retries": 3
   "enabled": true
 }
