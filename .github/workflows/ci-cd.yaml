@@ -1,0 +1,15 @@
+name: Print File Content CI/CD
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  print-file:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Print hello_world.txt content
+        run: cat hello_world.txt
