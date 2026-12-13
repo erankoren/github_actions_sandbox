@@ -2,14 +2,25 @@ name: Print File Content CI/CD
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   print-file:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
 
       - name: Print hello_world.txt content
         run: cat hello_world.txt
+
+      # Step 3: Validate Python syntax without running the full script
+      - name: Check Python syntax
+        run: python3 -m py_compile app.py
+
+      # Step 4: Validate JSON configuration syntax
+      - name: Validate JSON config
+        run: python3 -m json.tool config.json > /dev/null
