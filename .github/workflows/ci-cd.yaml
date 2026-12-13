@@ -6,10 +6,15 @@ on:
   pull_request:
     branches: [main]
 
+# Permissions required for GitHub Pages deployment
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   print-file:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
@@ -17,10 +22,41 @@ jobs:
       - name: Print hello_world.txt content
         run: cat hello_world.txt
 
-      # Step 3: Validate Python syntax without running the full script
       - name: Check Python syntax
         run: python3 -m py_compile app.py
 
-      # Step 4: Validate JSON configuration syntax
       - name: Validate JSON config
         run: python3 -m json.tool config.json > /dev/null
+
+      # Step 5: Validate basic HTML structure before allowing deployment
+      - name: Validate HTML file
+        run: |
+          python3 -c '
+          html = open("index.html").read().lower()
+          assert "<html" in html and "</html>" in html, "Invalid HTML structure"
+          print("HTML validation passed!")
+          '
+
+  # Second Job (CD): Runs ONLY after 'print-file' succeeds and ONLY on push to 'main'
+  deploy:
+    needs: print-file
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
